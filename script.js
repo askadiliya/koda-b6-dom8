@@ -1,72 +1,66 @@
-const btnSuhu = document.getElementById("btnSuhu");
-const input = document.getElementById("input");
-const table = document.querySelector("tbody");
-const storageKey = "dataKonversiSuhu";
+$(document).ready(function(){
 
-function ceToK(c) {
-  return c + 273.15;
-}
+  const storageKey = "dataKonversiSuhu";
+  const $tbody = $("tbody");
 
-function ceToF(c) {
-  return (c * 9) / 5 + 32;
-}
+  function ceToK(c){ return c + 273.15; }
+  function ceToF(c){ return (c * 9)/5 + 32; }
+  function ceToR(c){ return (c * 4)/5; }
 
-function ceToR(c) {
-  return (c * 4) / 5;
-}
-
-function renderRow(data) {
-  const tr = document.createElement("tr");
-  tr.innerHTML = `
-    <td>${data.celsius}</td>
-    <td>${data.kelvin}</td>
-    <td>${data.fahrenheit}</td>
-    <td>${data.reamur}</td>
-  `;
-  table.append(tr);
-}
-
-function loadData() { 
-  const stored = localStorage.getItem(storageKey);
-  if (!stored) return;
-
-  const dataArray = JSON.parse(stored);
-  dataArray.forEach(item => renderRow(item));
-}
-
-btnSuhu.addEventListener("click", (e) => {
-  e.preventDefault();
-
-  const raw = input.value.trim();
-
-  if (raw === "") {
-    alert("Input tidak boleh kosong");
-    return;
+  function renderRow(data){
+    const $tr = $("<tr></tr>");
+    $tr.html(
+      "<td>" + data.celsius + "</td>" +
+      "<td>" + data.kelvin + "</td>" +
+      "<td>" + data.fahrenheit + "</td>" +
+      "<td>" + data.reamur + "</td>"
+    );
+    $tbody.append($tr);
   }
 
-  const value = Number(raw);
-
-  if (isNaN(value)) {
-    alert("Masukkan angka");
-    return;
+  function loadData(){
+    const stored = localStorage.getItem(storageKey);
+    if(stored){
+      const dataArray = JSON.parse(stored);
+      dataArray.forEach(function(item){
+        renderRow(item);
+      });
+    }
   }
 
-  const data = {
-    celsius: value,
-    kelvin: ceToK(value).toFixed(2),
-    fahrenheit: ceToF(value).toFixed(2),
-    reamur: ceToR(value).toFixed(2),
-  };
+  $("#btnSuhu").click(function(e){
+    e.preventDefault();
 
-  const stored = localStorage.getItem(storageKey); 
-  const dataArray = stored ? JSON.parse(stored) : []; 
+    const raw = $("#input").val();
+    if(raw === ""){
+      alert("Input tidak boleh kosong");
+      return;
+    }
 
-  dataArray.push(data); 
-  localStorage.setItem(storageKey, JSON.stringify(dataArray)); 
-  renderRow(data);
+    const value = Number(raw);
+    if(isNaN(value)){
+      alert("Masukkan angka valid");
+      return;
+    }
 
-  input.value = "";
+    const data = {
+      celsius: value,
+      kelvin: ceToK(value).toFixed(2),
+      fahrenheit: ceToF(value).toFixed(2),
+      reamur: ceToR(value).toFixed(2)
+    };
+
+    const stored = localStorage.getItem(storageKey);
+    const dataArray = stored ? JSON.parse(stored) : [];
+    dataArray.push(data);
+    localStorage.setItem(storageKey, JSON.stringify(dataArray));
+
+    renderRow(data);
+    $("#input").val("");
+  });
+
+  loadData();
 
 });
 
-loadData()
+
