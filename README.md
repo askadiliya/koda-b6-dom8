@@ -17,3 +17,6 @@ Dibuat menggunakan **HTML, CSS, dan JavaScript murni** tanpa library tambahan.
 
 ---
 
+# Screnshot 
+
+![konversi  suhu](img/konversi.png)
